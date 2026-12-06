@@ -1,0 +1,25 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      # Sets up Homebrew and links this checkout as the tap bahadryalcn/bykit.
+      - uses: Homebrew/actions/setup-homebrew@main
+      - run: brew install bahadryalcn/bykit/bykit
+      - run: brew test bahadryalcn/bykit/bykit
+      - run: brew audit --strict bahadryalcn/bykit/bykit
+      - run: bykit --version
