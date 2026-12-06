@@ -1,7 +1,6 @@
 class Bykit < Formula
   desc "Compact, safe file work for coding agents"
   homepage "https://bykit.bycoda.codes"
-  version "0.4.4"
   license "MIT"
 
   on_macos do
