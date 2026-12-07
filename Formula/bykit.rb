@@ -5,21 +5,23 @@ class Bykit < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.4/bykit-v0.4.4-aarch64-apple-darwin.tar.gz"
-      sha256 "9feed2be5448e7fe001858ff92f41d704d202da17d6c51324fd7280eaa5927f1"
+      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.5/bykit-v0.4.5-aarch64-apple-darwin.tar.gz"
+      sha256 "05f58da41a6686cd7c466861b5b6fdb0e7f84ddac9508a1beaf012d5dc28ce30"
     end
     on_intel do
-      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.4/bykit-v0.4.4-x86_64-apple-darwin.tar.gz"
-      sha256 "8c4c83633aafe807bb4a3679fad96d1abb44cd5c017f76634f0d90fcf2c5c94c"
+      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.5/bykit-v0.4.5-x86_64-apple-darwin.tar.gz"
+      sha256 "0d1e884655054bc2e25364ee89f7ea47f41e4ff203072322a7d68a0964c682ed"
     end
   end
 
   on_linux do
-    depends_on arch: :x86_64
-
+    on_arm do
+      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.5/bykit-v0.4.5-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "edebde1183ea32521b2a8e7ac051b480bf2f0cb18000e5aa9d24cbaa641d2495"
+    end
     on_intel do
-      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.4/bykit-v0.4.4-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "4542814dc6334294d6619c8195fc95e6c2d3e451eebfea46770cbe5993681227"
+      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.5/bykit-v0.4.5-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "50cd781f0988421e03384658c765bd23994250c0d41f06446173a896e6e807b7"
     end
   end
 
