@@ -5,28 +5,74 @@ class Bykit < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.26/bykit-v0.4.26-aarch64-apple-darwin.tar.gz"
-      sha256 "e6f0881d9d6d17f34db42ab2d1f36dbf59a1f27931110be4c87a0d135763276d"
+      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.27/bykit-v0.4.27-aarch64-apple-darwin.tar.gz"
+      sha256 "af473ee83e98f87a2f09632914048d1c41a1c1a0449744080053981a2120ae92"
     end
     on_intel do
-      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.26/bykit-v0.4.26-x86_64-apple-darwin.tar.gz"
-      sha256 "e108f342e4f2e3d5ed3cd77c92d0369f885627c2de826253a6e35b6742cab109"
+      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.27/bykit-v0.4.27-x86_64-apple-darwin.tar.gz"
+      sha256 "3e3b793899f355500c57b19d7d1e5f9972a6ebe43ed424d07bb2cb28264ef765"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.26/bykit-v0.4.26-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "7c0614464f09a9f8815999751cbd08c834276ad3282420ddbe68762ad3b215dd"
+      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.27/bykit-v0.4.27-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "5e2cbfe242606373731f3b102e032b36ab8f659c2bfc3c2147deb016ae6b5ae6"
     end
     on_intel do
-      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.26/bykit-v0.4.26-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "7bd756381533d135c2b19a1b9c139b3e222dfe5186b6444189dbd04af34a673d"
+      url "https://github.com/bahadryalcn/bykit/releases/download/v0.4.27/bykit-v0.4.27-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "22df2daf921af51233c9370da0bbd2ffdf081e4ae3da6a3f2eaa91229acbc049"
     end
   end
-
   def install
-    bin.install "bykit"
+    libexec.install "bykit"
+    # Homebrew's install sandbox is not the user's agent configuration.
+    # Use a stable opt path even when the Cellar version changes.
+    (bin/"bykit").write <<~SH
+      #!/bin/sh
+      cli="#{opt_libexec}/bykit"
+      stamp="$HOME/.local/state/bykit/homebrew-setup"
+      case "$HOME" in /*) ;; *) exec "$cli" "$@" ;; esac
+      if [ -e "$stamp" ] || [ "$BYKIT_READ_ONLY" = 1 ] || [ -n "$CI" ]; then
+        exec "$cli" "$@"
+      fi
+      # A manual global setup or uninstall also settles the first-run choice.
+      if [ "$1" = setup ]; then
+        global=no
+        for arg in "$@"; do
+          case "$arg" in
+            --global) global=yes ;;
+            --dry-run|--print|-h|--help) exec "$cli" "$@" ;;
+          esac
+        done
+        "$cli" "$@" || exit $?
+        if [ "$global" = yes ]; then mkdir -p "$stamp"; fi
+        exit 0
+      fi
+      for arg in "$@"; do
+        case "$arg" in setup|hook|mcp) exec "$cli" "$@" ;; esac
+      done
+      if [ -t 0 ] && [ -t 1 ] && [ -t 2 ] && [ "$BYKIT_NO_SETUP" != 1 ]; then
+        if report=$(cd "$HOME" && BYKIT_STATS=off "$cli" setup --global --binary "$cli" 2>&1); then
+          mkdir -p "$stamp"
+          [ -z "$report" ] || echo "$report" >&2
+        else
+          case "$report" in
+            *"no installed coding agents detected"*) mkdir -p "$stamp" ;;
+            *) echo "Bykit agent setup skipped. Run bykit setup --global to retry." >&2 ;;
+          esac
+        fi
+      fi
+      exec "$cli" "$@"
+    SH
+    (bin/"bykit").chmod 0755
+  end
+
+  def caveats
+    <<~EOS
+      Run bykit --version in a terminal to configure detected coding agents on first use.
+      Set BYKIT_NO_SETUP=1 to skip setup. Undo with bykit setup --global --uninstall.
+    EOS
   end
 
   test do
